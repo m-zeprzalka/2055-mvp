@@ -1,26 +1,413 @@
 @import "tailwindcss";
 
+/* Retro Terminal Style - BIAŁY TEKST - Mobile First */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --terminal-bg: #000000;
+  --terminal-fg: #ffffff;
+  --terminal-border: #ffffff;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--terminal-bg);
+  color: var(--terminal-fg);
+  font-family: "Courier New", Courier, monospace;
+  overflow-x: hidden;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+/* Terminal Screen - Główny kontener - MOBILE FIRST */
+.terminal-screen {
+  position: relative;
+  width: 100vw;
+  min-height: 100vh;
+  background: #000;
+  color: #ffffff;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 1.2rem;
+  line-height: 1.5;
+  padding: 10px;
+  padding-bottom: 60px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.3);
+}
+
+/* Tablet i większe */
+@media (min-width: 768px) {
+  .terminal-screen {
+    font-size: 1.4rem;
+    padding: 20px;
+    padding-bottom: 70px;
+    line-height: 1.6;
+  }
+}
+
+/* Efekt CRT - Scanline - subtelniejszy */
+.terminal-screen::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.1),
+    rgba(0, 0, 0, 0.1) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Efekt CRT - Flicker */
+@keyframes flicker {
+  0% {
+    opacity: 0.97;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.97;
+  }
+}
+
+.terminal-screen::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.01);
+  animation: flicker 0.2s infinite;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* Header terminala - MOBILE FIRST */
+.terminal-header {
+  margin-bottom: 15px;
+  border-bottom: 1px solid #ffffff;
+  padding-bottom: 8px;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .terminal-header {
+    margin-bottom: 20px;
+    border-bottom: 2px solid #ffffff;
+    padding-bottom: 10px;
+  }
+}
+
+.terminal-title {
+  font-size: 10px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 768px) {
+  .terminal-title {
+    font-size: 12px;
+    letter-spacing: 2px;
+    line-height: 1.2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .terminal-title {
+    font-size: 14px;
+  }
+}
+
+/* Główna zawartość */
+.terminal-content {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 5px;
+}
+
+@media (min-width: 768px) {
+  .terminal-content {
+    max-width: 700px;
+    padding: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .terminal-content {
+    max-width: 900px;
+  }
+}
+
+/* Tekst historii */
+.story-text {
+  margin-bottom: 20px;
+  min-height: 150px;
+}
+
+@media (min-width: 768px) {
+  .story-text {
+    margin-bottom: 30px;
+    min-height: 200px;
+  }
+}
+
+.terminal-text {
+  margin-bottom: 12px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 768px) {
+  .terminal-text {
+    margin-bottom: 15px;
+  }
+}
+
+/* Migający kursor/tekst */
+@keyframes blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.blink {
+  animation: blink 1s infinite;
+}
+
+/* Kontener wyborów - MOBILE FIRST */
+.choices-container {
+  margin-top: 20px;
+  padding-top: 15px;
+}
+
+@media (min-width: 768px) {
+  .choices-container {
+    margin-top: 30px;
+    padding-top: 20px;
+  }
+}
+
+.choices-prompt {
+  margin-bottom: 15px;
+  font-weight: bold;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  .choices-prompt {
+    margin-bottom: 20px;
+    font-size: 15px;
+  }
+}
+
+/* Przyciski wyborów - MOBILE FIRST - BIAŁY */
+.choice-button {
+  display: block;
+  width: 100%;
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  padding: 12px 15px;
+  margin-bottom: 12px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 15px;
+  font-weight: bold;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.3);
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+@media (min-width: 768px) {
+  .choice-button {
+    border: 2px solid #ffffff;
+    padding: 15px 20px;
+    margin-bottom: 15px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+}
+
+/* Stan zaznaczony (selected) - żółte podświetlenie */
+.choice-button.selected {
+  background: #ffff00;
+  color: #000;
+  border-color: #ffff00;
+  box-shadow: 0 0 15px rgba(255, 255, 0, 0.6);
+  text-shadow: none;
+  transform: translateX(8px);
+}
+
+@media (min-width: 768px) {
+  .choice-button.selected {
+    box-shadow: 0 0 20px rgba(255, 255, 0, 0.7);
+    transform: translateX(10px);
+  }
+}
+
+.choice-button:hover:not(.selected) {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+  transform: translateX(3px);
+}
+
+@media (min-width: 768px) {
+  .choice-button:hover:not(.selected) {
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+    transform: translateX(5px);
+  }
+}
+
+.choice-button:active {
+  transform: scale(0.98);
+}
+
+.choice-button::before {
+  content: "▶";
+  position: absolute;
+  left: 5px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  font-size: 12px;
+}
+
+@media (min-width: 768px) {
+  .choice-button::before {
+    font-size: 14px;
+  }
+}
+
+.choice-button.selected::before {
+  opacity: 1;
+  content: "▶▶";
+}
+
+.choice-button:hover:not(.selected)::before {
+  opacity: 0.5;
+}
+
+/* Game Over / Koniec - MOBILE FIRST */
+.game-over {
+  margin-top: 30px;
+  text-align: center;
+  padding: 15px;
+  border: 1px solid #ffffff;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 768px) {
+  .game-over {
+    margin-top: 40px;
+    padding: 20px;
+    border: 2px solid #ffffff;
+  }
+}
+
+/* Footer terminala - MOBILE FIRST */
+.terminal-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #000;
+  border-top: 1px solid #ffffff;
+  padding: 8px 10px;
+  z-index: 5;
+}
+
+@media (min-width: 768px) {
+  .terminal-footer {
+    border-top: 2px solid #ffffff;
+    padding: 10px 20px;
+  }
+}
+
+.terminal-status {
+  font-size: 10px;
+  text-align: right;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 768px) {
+  .terminal-status {
+    font-size: 12px;
+  }
+}
+
+/* Error styling - BIAŁY */
+.error {
+  color: #ffffff;
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+  border: 2px solid #ffffff;
+  padding: 15px;
+  margin: 15px 0;
+  background: #222;
+}
+
+@media (min-width: 768px) {
+  .error {
+    padding: 20px;
+    margin: 20px 0;
+  }
+}
+
+/* Scrollbar - BIAŁY - Mobile friendly */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+@media (min-width: 768px) {
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+}
+
+::-webkit-scrollbar-track {
+  background: #000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ffffff;
+  border: 1px solid #000;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #cccccc;
 }
